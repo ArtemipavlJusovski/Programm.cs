@@ -1,0 +1,17 @@
+name: Spare parts API checks
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build
+      - name: Controlled fixture integration test
+        run: python3 tests/check.py
+      - name: Download original teacher data
+        run: curl --fail --location --retry 2 --max-time 180 'https://raw.githubusercontent.com/timotr/harjutused/main/hajusrakendused/LE.txt' -o LE.txt
+      - name: Test with original LE.txt
+        run: python3 tests/check.py LE.txt
